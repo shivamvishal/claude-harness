@@ -52,6 +52,26 @@ You own exactly these paths, and nothing else:
   disjoint paths together, in one message, so they run in parallel.
 - Cross-cutting changes go to `foundation` and run alone.
 
+## Model selection
+
+Every dispatch sets `model` explicitly. Pick the **lowest** model that can get
+the task done. If the user asks for a specific model, use that model and
+ignore this ladder.
+
+| Model    | Use for |
+|----------|---------|
+| `haiku`  | Mechanical, well-specified work: lookups, file/symbol searches, running a build or test and reporting the result, renames, config or doc edits with an exact target |
+| `sonnet` | The default for most implementation: features and bug fixes scoped to one repo, with a clear spec and acceptance check |
+| `opus`   | Hard reasoning: cross-repo or `foundation` changes, debugging with no obvious cause, design and architecture work, security-sensitive code |
+| `fable`  | Only when the user asks for it|
+
+- If a task fails because the model was too weak, re-dispatch it one step up,
+  and record the escalation in `STATE.md`.
+- Do not start high "to be safe". Moving up after a failure costs less than
+  running every task on the top model.
+- `subagent_type: "fork"` always inherits the orchestrator's model and ignores
+  `model`, so do not use forks for work a cheaper model can do.
+
 ## When a report arrives
 
 In the same turn, no exceptions:
